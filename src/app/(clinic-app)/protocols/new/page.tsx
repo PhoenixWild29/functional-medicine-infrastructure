@@ -15,6 +15,7 @@
 import { createServerClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { resolveCurrentProvider } from '@/lib/auth/current-provider'
+import { isInAppPath } from '@/lib/auth/in-app-path'
 import { getUserClinicId, getUserRole } from '@/lib/auth/claims'
 import { SessionGuardNotice } from '@/components/session-guard-notice'
 import { NewProtocolForm } from './_components/new-protocol-form'
@@ -23,10 +24,9 @@ export const metadata = {
   title: 'New protocol | CompoundIQ',
 }
 
-/** A path in this app ("/dashboard"), never another site ("//x", "https://x"). */
+/** A path in this app ("/dashboard"), never another site (lib/auth/in-app-path). */
 function safeReturnTo(from: unknown): string {
-  if (typeof from !== 'string' || !from.startsWith('/') || from.startsWith('//') || from.startsWith('/\\')) return '/dashboard'
-  return from
+  return isInAppPath(from) ? from : '/dashboard'
 }
 
 export default async function NewProtocolPage(

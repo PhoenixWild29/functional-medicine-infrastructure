@@ -7,6 +7,7 @@
  * root redirects by role on a full load).
  */
 
+import { OFF_SITE_PATHS } from '@/__tests__/helpers/off-site-paths'
 import { sameOriginPath } from '../full-navigation'
 
 it.each([
@@ -23,6 +24,10 @@ it.each([
   [42, '/'],
 ])('%j -> %j', (input, expected) => {
   expect(sameOriginPath(input)).toBe(expected)
+})
+
+it.each(OFF_SITE_PATHS)('%j -> the fallback', input => {
+  expect(sameOriginPath(input)).toBe('/')
 })
 
 it('the fallback can be chosen', () => {

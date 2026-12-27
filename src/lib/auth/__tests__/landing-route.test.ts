@@ -6,6 +6,7 @@
  * pipeline. A safe in-app return target always wins over the default.
  */
 
+import { OFF_SITE_PATHS } from '@/__tests__/helpers/off-site-paths'
 import { defaultLandingRoute, postLoginDestination } from '../landing-route'
 
 describe('defaultLandingRoute', () => {
@@ -54,5 +55,8 @@ describe('postLoginDestination', () => {
     expect(postLoginDestination('clinic_admin', 'https://evil.example.com')).toBe('/practice')
     expect(postLoginDestination('clinic_admin', '//evil.example.com')).toBe('/practice')
     expect(postLoginDestination('provider', '/\\evil.example.com')).toBe('/dashboard')
+  })
+  it.each(OFF_SITE_PATHS)('lands on the role default for %j', target => {
+    expect(postLoginDestination('clinic_admin', target)).toBe('/practice')
   })
 })

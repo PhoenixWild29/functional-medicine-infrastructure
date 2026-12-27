@@ -17,18 +17,17 @@
 // or sameOriginPath for a destination the server sent back). In its own
 // module so tests can replace it.
 
+import { isInAppPath } from './in-app-path'
+
 export function navigateFully(path: string): void {
   window.location.replace(path)
 }
 
 /**
  * A destination the server sent back, followed only when it is an in-app
- * path; otherwise `fallback`. Rejects absolute, protocol-relative (//x)
- * and backslash (/\x) forms, like postLoginDestination, but keeps '/'
- * (the root redirects by role on a full load).
+ * path (./in-app-path); otherwise `fallback`. Unlike postLoginDestination
+ * it keeps '/' (the root redirects by role on a full load).
  */
 export function sameOriginPath(path: unknown, fallback = '/'): string {
-  if (typeof path !== 'string' || !path.startsWith('/')) return fallback
-  if (path.startsWith('//') || path.startsWith('/\\')) return fallback
-  return path
+  return isInAppPath(path) ? path : fallback
 }
