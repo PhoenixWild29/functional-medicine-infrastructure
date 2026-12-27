@@ -18,6 +18,7 @@ jest.mock('../_components/new-protocol-form', () => ({
   NewProtocolForm: (p: unknown) => { formProps(p); return <div data-testid="new-protocol-form" /> },
 }))
 
+import { OFF_SITE_PATHS } from '@/__tests__/helpers/off-site-paths'
 import NewProtocolPage, { metadata } from '../page'
 
 const as = (role: string) => getUserMock.mockResolvedValue({ data: { user: { id: 'u-1', app_metadata: { app_role: role, clinic_id: 'c-1' } } }, error: null })
@@ -50,6 +51,12 @@ it.each([
   as('clinic_admin')
   render(await NewProtocolPage({ searchParams: Promise.resolve(from === undefined ? {} : { from }) }))
   expect(formProps).toHaveBeenCalledWith(expect.objectContaining({ returnTo }))
+})
+
+it.each(OFF_SITE_PATHS)('?from=%j goes back to the dashboard', async from => {
+  as('clinic_admin')
+  render(await NewProtocolPage({ searchParams: Promise.resolve({ from }) }))
+  expect(formProps).toHaveBeenCalledWith(expect.objectContaining({ returnTo: '/dashboard' }))
 })
 
 it('signed out: the session notice, no form', async () => {

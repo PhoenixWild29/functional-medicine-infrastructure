@@ -14,6 +14,7 @@
 
 import { NextResponse } from 'next/server'
 import { createRouteHandlerClient } from '@/lib/supabase/server'
+import { isInAppPath } from '@/lib/auth/in-app-path'
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
@@ -27,9 +28,9 @@ export async function GET(request: Request) {
     const { error } = await supabase.auth.exchangeCodeForSession(code)
 
     if (!error) {
-      // If a specific destination was requested and it's a relative path, honour it.
-      // NB-1 (cowork): exclude protocol-relative URLs (//evil.com) — same guard as login page.
-      if (next && next.startsWith('/') && !next.startsWith('//')) {
+      // If a specific destination was requested and it's a path in the app, honour it.
+      // NB-1 (cowork): same guard as the login page (lib/auth/in-app-path).
+      if (isInAppPath(next)) {
         return NextResponse.redirect(`${origin}${next}`)
       }
       // Default: root redirect will fan out by role

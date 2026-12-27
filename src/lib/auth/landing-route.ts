@@ -7,6 +7,8 @@
 // and medical assistants on /dashboard; ops on the pipeline. The sidebar
 // "Dashboard" link is untouched and still opens /dashboard for everyone.
 
+import { isInAppPath } from './in-app-path'
+
 export function defaultLandingRoute(appRole: string | undefined): string {
   if (appRole === 'ops_admin')    return '/ops/pipeline'
   if (appRole === 'clinic_admin') return '/practice'
@@ -14,15 +16,10 @@ export function defaultLandingRoute(appRole: string | undefined): string {
   return '/dashboard'
 }
 
-// An in-app path only. Rejects absolute URLs, protocol-relative URLs
-// (//evil.com) and the backslash form (/\evil.com) that some browsers
-// normalise to protocol-relative. A bare "/" is not a destination: it is
-// the root redirect, so the role default applies.
+// An in-app path only (./in-app-path). A bare "/" is not a destination: it
+// is the root redirect, so the role default applies.
 function safeReturnTo(target: string | null | undefined): string | null {
-  if (!target || !target.startsWith('/')) return null
-  if (target.startsWith('//') || target.startsWith('/\\')) return null
-  if (target === '/') return null
-  return target
+  return isInAppPath(target) && target !== '/' ? target : null
 }
 
 /** A safe ?redirectTo / ?next target wins; otherwise the role default. */
